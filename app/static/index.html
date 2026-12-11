@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NUSANTARA PDF PRO EDITOR</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div><strong>NUSANTARA PDF PRO EDITOR</strong><small>PDF Reader & Editor</small></div>
+      </div>
+      <div class="document-name" id="documentName">Belum ada dokumen</div>
+      <div class="top-actions">
+        <label class="btn btn-light" for="openFile">＋ Buka PDF</label>
+        <input id="openFile" type="file" accept="application/pdf,.pdf" hidden>
+        <button class="btn btn-light" id="mergeButton">Gabungkan PDF</button>
+        <button class="btn btn-light" id="advancedButton">Fitur Lanjutan</button>
+        <input id="mergeFiles" type="file" accept="application/pdf,.pdf" multiple hidden>
+        <button class="btn btn-primary" id="downloadButton" disabled>↓ Simpan PDF</button>
+      </div>
+    </header>
+
+    <nav class="ribbon">
+      <div class="ribbon-group">
+        <span class="ribbon-label">PILIHAN</span>
+        <button class="tool active" data-tool="select"><span>↖</span>Pilih</button>
+        <button class="tool" data-tool="edit"><span>✎</span>Edit langsung</button>
+        <button class="tool" data-tool="moveText"><span>✥</span>Pindahkan Teks</button>
+        <button class="tool" data-tool="text"><span>T+</span>Tambah Teks</button>
+        <button class="tool" data-tool="highlight"><span>▰</span>Highlight</button>
+        <button class="tool" data-tool="erase"><span>▱</span>Hapus area</button>
+      </div>
+      <div class="ribbon-divider"></div>
+      <div class="ribbon-group">
+        <span class="ribbon-label">ANOTASI</span>
+        <button class="tool" data-tool="rectangle"><span>□</span>Kotak</button>
+        <button class="tool" data-tool="note"><span>▤</span>Komentar</button>
+        <button class="tool" data-tool="signature"><span>✍</span>Tanda tangan</button>
+      </div>
+      <div class="ribbon-divider"></div>
+      <div class="ribbon-group">
+        <span class="ribbon-label">SISIPKAN</span>
+        <button class="tool" data-tool="image"><span>▧</span>Gambar</button>
+        <button class="tool" id="ocrButton"><span>◉</span>OCR</button>
+        <button class="tool" id="replaceFocus"><span>⇄</span>Ganti teks</button>
+      </div>
+      <div class="ribbon-divider"></div>
+      <div class="ribbon-group">
+        <span class="ribbon-label">RIWAYAT</span>
+        <button class="tool" id="undoButton" disabled title="Batalkan perubahan (Ctrl+Z)"><span>↶</span>Undo</button>
+        <button class="tool" id="redoButton" disabled title="Ulangi perubahan (Ctrl+Y)"><span>↷</span>Redo</button>
+      </div>
+      <div class="ribbon-divider"></div>
+      <div class="ribbon-group">
+        <span class="ribbon-label">HALAMAN</span>
+        <button class="tool" id="rotateButton"><span>⟳</span>Putar</button>
+        <button class="tool" id="splitButton"><span>⤴</span>Pisahkan</button>
+        <button class="tool danger-tool" id="deletePageButton"><span>⌫</span>Hapus halaman</button>
+      </div>
+    </nav>
+
+    <div class="workspace">
+      <aside class="left-panel">
+        <div class="panel-heading"><strong>Halaman</strong><span id="pageCountLabel">0 halaman</span></div>
+        <div id="thumbnails" class="thumbnails">
+          <div class="empty-side">Thumbnail halaman akan tampil di sini.</div>
+        </div>
+      </aside>
+
+      <main class="document-area">
+        <div class="document-toolbar">
+          <div class="page-nav">
+            <button class="icon-btn" id="prevPage" disabled>‹</button>
+            <span>Halaman</span>
+            <input id="pageNumber" type="number" min="1" value="1" disabled>
+            <span id="pageTotal">/ 0</span>
+            <button class="icon-btn" id="nextPage" disabled>›</button>
+          </div>
+          <div class="viewer-actions">
+            <input id="searchField" class="search-field" type="search" placeholder="Cari dalam PDF…">
+            <button class="btn btn-light search-button" id="searchButton">Cari</button>
+            <button class="icon-btn" id="zoomOut" title="Perkecil">−</button>
+            <span id="zoomLabel">100%</span>
+            <button class="icon-btn" id="zoomIn" title="Perbesar">＋</button>
+            <button class="icon-btn" id="fitWidth" title="Sesuaikan lebar">↔</button>
+          </div>
+        </div>
+        <div id="viewerScroll" class="viewer-scroll">
+          <div id="welcome" class="welcome">
+            <div class="welcome-icon">PDF</div>
+            <h1>Selamat datang di NUSANTARA PDF PRO EDITOR</h1>
+            <p>Buka dokumen PDF untuk mulai membaca, mengedit, memberi anotasi, atau menjalankan OCR.</p>
+            <label for="openFile" class="btn btn-primary">Buka dokumen PDF</label>
+            <div class="welcome-note">Mendukung PDF teks maupun dokumen hasil scan.</div>
+            <div class="cloud-storage-notice" role="note"><strong>Catatan paket gratis:</strong> penyimpanan server bersifat sementara. Unduh hasil PDF sebelum meninggalkan aplikasi; dokumen dapat hilang ketika server tidur atau dimulai ulang.</div>
+          </div>
+          <div id="pageStage" class="page-stage hidden">
+            <img id="pageImage" alt="Halaman PDF">
+            <div id="interactionLayer"></div>
+          </div>
+        </div>
+        <div class="statusbar"><span id="statusText">Siap</span><span>NUSANTARA PDF PRO EDITOR · Versi 2.0 · © Nusantara Game Dev 2016</span></div>
+      </main>
+
+      <aside class="right-panel">
+        <div class="panel-heading"><strong>Alat & Properti</strong></div>
+        <section class="panel-section direct-edit-panel">
+          <h3>Edit, Tambah & Pindahkan Teks</h3>
+          <p class="hint">Gunakan <strong>Edit langsung</strong> untuk mengubah tulisan, <strong>Tambah Teks</strong> untuk membuat tulisan baru, dan <strong>Pindahkan Teks</strong> untuk memilih lalu menyeret satu blok tulisan ke lokasi baru. Semua baris dalam satu blok ikut berpindah.</p>
+          <label for="selectedOriginal">Teks terpilih / lokasi penambahan</label>
+          <textarea id="selectedOriginal" rows="2" readonly placeholder="Belum ada teks yang dipilih"></textarea>
+          <label for="selectedReplacement">Isi teks (tersinkron dengan editor halaman)</label>
+          <textarea id="selectedReplacement" rows="3" placeholder="Ketik teks pengganti di sini"></textarea>
+          <div id="selectedFontInfo" class="font-info">Font: — · Ukuran: —</div>
+          <div class="font-control-grid">
+            <div>
+              <label for="directFontFamily">Jenis font</label>
+              <select id="directFontFamily" disabled>
+                <option value="original">Ikuti font asli</option>
+                <option value="helvetica">Arial / Helvetica</option>
+                <option value="times">Times New Roman</option>
+                <option value="courier">Courier New</option>
+                <option value="calibri">Calibri (jika tersedia)</option>
+                <option value="verdana">Verdana (jika tersedia)</option>
+              </select>
+            </div>
+            <div>
+              <label for="directFontSize">Ukuran (pt)</label>
+              <input id="directFontSize" type="number" min="4" max="100" step="0.5" placeholder="Asli" disabled>
+            </div>
+          </div>
+          <label>Gaya tulisan</label>
+          <div class="format-toggle-row">
+            <label class="format-toggle" title="Tebal">
+              <input id="directBold" type="checkbox" disabled>
+              <span><strong>B</strong> Bold</span>
+            </label>
+            <label class="format-toggle" title="Miring">
+              <input id="directItalic" type="checkbox" disabled>
+              <span><em>I</em> Italic</span>
+            </label>
+            <label class="format-toggle" title="Garis bawah">
+              <input id="directUnderline" type="checkbox" disabled>
+              <span><u>U</u> Underline</span>
+            </label>
+          </div>
+          <label for="directFontColor">Warna tulisan</label>
+          <div class="color-row">
+            <input id="directFontColor" type="color" value="#000000" disabled>
+            <span class="font-info">Warna awal mengikuti teks terpilih.</span>
+          </div>
+          <button class="btn btn-primary full" id="applyDirectEdit" disabled>Terapkan perubahan langsung</button>
+          <button class="btn btn-light full" id="clearDirectSelection" disabled>Batalkan pilihan</button>
+        </section>
+        <section class="panel-section">
+          <h3>Edit teks PDF</h3>
+          <p class="hint">Ganti teks yang sudah ada. Untuk PDF scan, jalankan OCR terlebih dahulu.</p>
+          <label for="oldText">Teks yang dicari</label>
+          <input id="oldText" type="text" placeholder="Contoh: Nama Lama">
+          <label for="newText">Ganti menjadi</label>
+          <input id="newText" type="text" placeholder="Contoh: Nama Baru">
+          <label for="replaceScope">Cakupan halaman</label>
+          <select id="replaceScope">
+            <option value="current">Halaman aktif</option>
+            <option value="all">Seluruh dokumen</option>
+          </select>
+          <label for="fontSize">Ukuran teks pengganti</label>
+          <input id="fontSize" type="number" min="5" max="48" value="10">
+          <button class="btn btn-primary full" id="replaceButton" disabled>Ganti teks</button>
+        </section>
+        <section class="panel-section">
+          <h3>Pengolahan halaman</h3>
+          <div class="two-buttons">
+            <button class="btn btn-light" id="moveUp" disabled>↑ Naik</button>
+            <button class="btn btn-light" id="moveDown" disabled>↓ Turun</button>
+          </div>
+          <button class="btn btn-light full" id="extractTextButton" disabled>Salin teks halaman</button>
+          <button class="btn btn-light full" id="rotateRightButton" disabled>Putar 90°</button>
+        </section>
+        <section class="panel-section">
+          <h3>Panduan alat</h3>
+          <div class="tool-help" id="toolHelp">Pilih alat pada toolbar. Klik halaman untuk menambahkan teks atau komentar, atau seret untuk memilih area.</div>
+        </section>
+        <div class="panel-footer">
+          <span class="status-dot"></span> Pemrosesan dokumen dilakukan di perangkat/server Anda.<br><br>© Nusantara Game Dev 2016
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <input id="imageFile" type="file" accept="image/*" hidden>
+  <dialog id="signatureDialog" class="signature-dialog">
+    <div class="dialog-head"><strong>Buat tanda tangan</strong><button id="closeSignature" class="icon-btn">×</button></div>
+    <p>Gambar tanda tangan di dalam kotak, lalu pilih Terapkan.</p>
+    <canvas id="signatureCanvas" width="560" height="190"></canvas>
+    <div class="dialog-actions">
+      <button class="btn btn-light" id="clearSignature">Bersihkan</button>
+      <button class="btn btn-primary" id="applySignature">Terapkan tanda tangan</button>
+    </div>
+  </dialog>
+
+  <dialog id="advancedDialog" class="advanced-dialog">
+    <div class="dialog-head">
+      <div><strong>Fitur Lanjutan — Nusantara PDF Pro Editor</strong><div class="dialog-subtitle">Alat konversi, keamanan, otomasi, formulir, dan analisis dokumen lokal.</div></div>
+      <button id="closeAdvanced" class="icon-btn" aria-label="Tutup">×</button>
+    </div>
+    <div class="advanced-grid">
+      <section class="advanced-card">
+        <h3>Pembuatan & Konversi</h3>
+        <p>Gabungkan PDF, Office, gambar, dan file teks sesuai urutan pilihan. DOCX/XLSX/PPTX/HTML memerlukan LibreOffice.</p>
+        <input id="advancedImportFiles" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.tif,.tiff,.bmp,.webp,.html,.htm,.rtf,.txt,.csv">
+        <button class="btn btn-primary full" id="advancedImportButton">Konversi & Gabungkan</button>
+        <label for="exportFormat">Ekspor dokumen aktif</label>
+        <select id="exportFormat">
+          <option value="docx">Microsoft Word (.docx)</option>
+          <option value="xlsx">Microsoft Excel (.xlsx)</option>
+          <option value="pptx">PowerPoint (.pptx)</option>
+          <option value="rtf">Rich Text Format (.rtf)</option>
+          <option value="html">HTML (.html)</option>
+          <option value="txt">Teks (.txt)</option>
+          <option value="images">Setiap halaman menjadi PNG (ZIP)</option>
+        </select>
+        <button class="btn btn-light full" id="exportButton">Ekspor PDF ke format terpilih</button>
+        <label for="portfolioFiles">Lampiran Portofolio PDF (opsional)</label>
+        <input id="portfolioFiles" type="file" multiple>
+        <button class="btn btn-light full" id="portfolioButton">Buat Portofolio ZIP</button>
+      </section>
+
+      <section class="advanced-card">
+        <h3>Header, Footer & Bates</h3>
+        <label for="headerText">Header (mendukung {date}, {page}, {pages})</label><input id="headerText" placeholder="Nama dokumen / instansi">
+        <label for="footerText">Footer</label><input id="footerText" placeholder="Keterangan dokumen">
+        <label class="checkline"><input id="pageNumbers" type="checkbox" checked> Nomor halaman otomatis</label>
+        <label for="watermarkText">Watermark</label><input id="watermarkText" placeholder="RAHASIA / DRAFT">
+        <button class="btn btn-light full" id="headerFooterButton">Terapkan Header/Footer</button>
+        <div class="advanced-separator"></div>
+        <label for="batesPrefix">Bates prefix</label><input id="batesPrefix" value="NPE">
+        <div class="two-fields"><div><label for="batesStart">Mulai</label><input id="batesStart" type="number" min="1" value="1"></div><div><label for="batesDigits">Digit</label><input id="batesDigits" type="number" min="3" max="12" value="6"></div></div>
+        <button class="btn btn-light full" id="batesButton">Terapkan Bates Numbering</button>
+      </section>
+
+      <section class="advanced-card">
+        <h3>Keamanan & Privasi</h3>
+        <button class="btn btn-light full" id="sanitizeButton">Sanitasi metadata & data tersembunyi</button>
+        <button class="btn btn-light full" id="piiScanButton">Pindai data sensitif (pratinjau)</button>
+        <button class="btn btn-danger full" id="piiRedactButton">Redaksi permanen kandidat data sensitif</button>
+        <div class="advanced-separator"></div>
+        <label for="unlockFile">Buka PDF yang terkunci</label><input id="unlockFile" type="file" accept=".pdf,application/pdf">
+        <label for="unlockPassword">Kata sandi PDF</label><input id="unlockPassword" type="password" placeholder="Masukkan kata sandi">
+        <button class="btn btn-light full" id="unlockButton">Buka PDF terkunci</button>
+        <div class="advanced-separator"></div>
+        <label for="protectPassword">Kata sandi pembuka PDF</label><input id="protectPassword" type="password" minlength="6" placeholder="Minimal 6 karakter">
+        <label for="ownerPassword">Kata sandi pemilik (opsional)</label><input id="ownerPassword" type="password" placeholder="Kosongkan untuk mengikuti kata sandi">
+        <button class="btn btn-primary full" id="protectButton">Unduh PDF terenkripsi AES-256</button>
+        <p class="small-warning">Redaksi otomatis hanya kandidat pola NIK/email/telepon/angka panjang. Periksa hasil pemindaian sebelum redaksi. Proteksi menghasilkan file unduhan baru, tidak mengganti dokumen aktif.</p>
+      </section>
+
+      <section class="advanced-card">
+        <h3>Perbandingan & Ekstraksi</h3>
+        <label for="compareFile">Pilih dokumen pembanding</label><input id="compareFile" type="file" accept=".pdf,.docx,.xlsx,.pptx,.jpg,.png,.tif">
+        <button class="btn btn-light full" id="compareButton">Bandingkan dengan dokumen aktif</button>
+        <label for="extractFormat">Ekstraksi data</label>
+        <select id="extractFormat"><option value="json">JSON</option><option value="csv">CSV</option><option value="xlsx">Excel (.xlsx)</option></select>
+        <button class="btn btn-light full" id="extractDataButton">Ekstrak kandidat data dokumen</button>
+        <button class="btn btn-light full" id="preflightButton">Pemeriksaan Preflight dasar</button>
+        <button class="btn btn-light full" id="enhanceScanButton">Enhance Scan (buat salinan)</button>
+      </section>
+
+      <section class="advanced-card">
+        <h3>Formulir Digital</h3>
+        <label for="formFieldName">Nama field</label><input id="formFieldName" value="field_1">
+        <label for="formFieldLabel">Label field</label><input id="formFieldLabel" value="Nama lengkap">
+        <label for="formFieldType">Jenis field</label><select id="formFieldType"><option value="text">Teks</option><option value="checkbox">Checkbox</option></select>
+        <p>Klik tombol, lalu field ditambahkan di area tengah halaman aktif. Untuk posisi dan ukuran presisi, gunakan penempatan formulir pada pengembangan berikutnya.</p>
+        <button class="btn btn-light full" id="formFieldButton">Tambah field formulir di halaman</button>
+      </section>
+
+
+      <section class="advanced-card">
+        <h3>Pengeditan Objek Gambar</h3>
+        <button class="btn btn-light full" id="loadImagesButton">Muat daftar gambar halaman aktif</button>
+        <label for="imageObjectSelect">Objek gambar</label>
+        <select id="imageObjectSelect"><option value="">Belum dimuat</option></select>
+        <label for="replacementImage">Gambar pengganti</label><input id="replacementImage" type="file" accept="image/*">
+        <button class="btn btn-light full" id="replaceImageButton">Ganti gambar terpilih</button>
+        <div class="two-fields"><div><label for="imageCropX">Crop X (0–1)</label><input id="imageCropX" type="number" step="0.05" min="0" max="1" value="0"></div><div><label for="imageCropY">Crop Y (0–1)</label><input id="imageCropY" type="number" step="0.05" min="0" max="1" value="0"></div></div>
+        <div class="two-fields"><div><label for="imageCropW">Crop lebar</label><input id="imageCropW" type="number" step="0.05" min="0.01" max="1" value="1"></div><div><label for="imageCropH">Crop tinggi</label><input id="imageCropH" type="number" step="0.05" min="0.01" max="1" value="1"></div></div>
+        <div class="two-buttons">
+          <button class="btn btn-light" id="rotateImageButton">Putar 90°</button>
+          <button class="btn btn-light" id="cropImageButton">Crop gambar</button>
+        </div>
+        <p class="small-warning">Jika satu objek gambar digunakan di beberapa tempat, mengganti objek dapat mengubah semua kemunculannya.</p>
+      </section>
+
+      <section class="advanced-card">
+        <h3>Asisten Dokumen Offline</h3>
+        <p>Ringkasan ekstraktif dan pencarian jawaban berbasis kata kunci tanpa mengunggah PDF ke cloud. Ini bukan LLM generatif.</p>
+        <textarea id="assistantQuestion" rows="3" placeholder="Tanyakan sesuatu tentang isi PDF, atau kosongkan untuk ringkasan..."></textarea>
+        <button class="btn btn-light full" id="assistantButton">Tanya / Ringkas dokumen</button>
+        <label for="libraryQuery">Pencarian lintas arsip lokal</label><input id="libraryQuery" placeholder="Cari kata/frasa di semua PDF">
+        <button class="btn btn-light full" id="librarySearchButton">Cari di pustaka PDF</button>
+      </section>
+
+      <section class="advanced-card">
+        <h3>Kompresi, Ukur & Tampilan</h3>
+        <button class="btn btn-light full" id="compressButton">Kompres PDF dan unduh salinan</button>
+        <label for="measureScale">Skala ukur (points per unit)</label><input id="measureScale" type="number" min="0.001" step="0.1" value="72">
+        <label for="measureUnit">Satuan</label><select id="measureUnit"><option value="inch">Inci</option><option value="cm">Sentimeter</option><option value="mm">Milimeter</option><option value="m">Meter</option></select>
+        <label for="measureModeSelect">Jenis pengukuran</label><select id="measureModeSelect"><option value="distance">Jarak</option><option value="area">Luas & keliling kotak</option></select>
+        <button class="btn btn-light full" id="measureButton">Ukur pada halaman</button>
+        <button class="btn btn-light full" id="darkModeButton">Aktifkan / Nonaktifkan Dark Mode</button>
+        <p class="small-warning">Untuk mengukur, klik dua titik pada halaman setelah menekan tombol ini. Hasil dikonversi menggunakan skala yang dimasukkan.</p>
+      </section>
+
+      <section class="advanced-card">
+        <h3>Action Wizard</h3>
+        <label class="checkline"><input type="checkbox" class="wizardAction" value="sanitize"> Sanitasi</label>
+        <label class="checkline"><input type="checkbox" class="wizardAction" value="header-footer"> Header/footer</label>
+        <label class="checkline"><input type="checkbox" class="wizardAction" value="bates"> Bates numbering</label>
+        <button class="btn btn-primary full" id="actionWizardButton">Jalankan rangkaian aksi</button>
+      </section>
+    </div>
+    <pre id="advancedOutput" class="advanced-output" aria-live="polite">Hasil operasi akan ditampilkan di sini.</pre>
+    <div class="dialog-actions"><button class="btn btn-light" id="closeAdvancedBottom">Tutup</button></div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

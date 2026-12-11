@@ -1,0 +1,4 @@
+NUSANTARA PDF PRO EDITOR 2.0.1
+Copyright (c) Nusantara Game Dev 2016
+Preserves v1.7 tools; adds multi-format PDF conversion/import, Office/text/image export, ZIP portfolio package, header/footer/date/page numbers/watermark, Bates numbering, AES-256 protection and unlock, sanitization, selective PII scan/redaction, text comparison, JSON/CSV/XLSX extraction, optional local Ollama assistant, local PDF library search, basic preflight, AcroForm fields, scan enhancement copy, distance/area/perimeter measurement, dark mode, action wizard, and image-object replace/rotate/crop.
+External integrations and advanced collaborative/certified services are documented in FEATURE_MATRIX.md.

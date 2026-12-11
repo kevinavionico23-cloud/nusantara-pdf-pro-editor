@@ -1,0 +1,12 @@
+# Jalankan PowerShell di folder hasil ekstrak paket ini.
+# Buat repository PRIVATE kosong di GitHub terlebih dahulu.
+# Ganti URL remote dengan URL repository milik Anda.
+
+git --version
+git init
+git add .
+git status
+git commit -m "Prepare NUSANTARA PDFProEditor for Render Free"
+git branch -M main
+git remote add origin https://github.com/USERNAME/REPOSITORY.git
+git push -u origin main

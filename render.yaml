@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: nusantara-pdf-pro-editor
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PDFPRO_REQUIRE_AUTH
+        value: "1"
+      - key: PDFPRO_DATA_DIR
+        value: /data
+      - key: PDFPRO_AUTH_USER
+        sync: false
+      - key: PDFPRO_AUTH_PASSWORD
+        sync: false

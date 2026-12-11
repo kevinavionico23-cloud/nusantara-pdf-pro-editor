@@ -1,0 +1,11 @@
+NUSANTARA PDF PRO EDITOR — RENDER FREE
+
+1. Baca DEPLOY_RENDER.md terlebih dahulu.
+2. Upload folder ini ke repository GitHub PRIVATE (jangan upload ZIP asli yang berisi .venv).
+3. Di Render pilih New + > Blueprint dan hubungkan repository tersebut.
+4. Isi PDFPRO_AUTH_USER dan PDFPRO_AUTH_PASSWORD di prompt Render.
+5. Uji URL onrender.com sampai upload/edit/download berhasil.
+6. BARU SETELAH ITU pindahkan custom domain nusantarapdfeditor.my.id dari Firebase Hosting ke Render sesuai panduan.
+
+JANGAN menghapus DNS atau melepas domain dari Firebase sebelum URL onrender.com lolos pengujian.
+Penyimpanan Render Free bersifat sementara. Unduh setiap PDF hasil edit ke komputer.
